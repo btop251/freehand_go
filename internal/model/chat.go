@@ -15,6 +15,8 @@ import (
 )
 
 type Options struct {
+	BaseURL string
+	APIKey  string
 	Stream  bool
 	Retries int
 	Timeout time.Duration

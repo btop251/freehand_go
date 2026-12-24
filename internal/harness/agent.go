@@ -35,6 +35,7 @@ type Reply = model.Reply
 type Agent struct {
 	Model    Model
 	ModelID  string
+	BaseURL  string
 	Dir      string
 	Editable bool
 	MaxTurns int
@@ -78,7 +79,7 @@ func (a *Agent) Connect(provider string, opt model.Options) {
 	a.Model = func(ctx context.Context, messages []Message) (Reply, error) {
 		if api.Name == "" {
 			var err error
-			api, err = model.Open(ctx, provider, a.ModelID)
+			api, err = model.OpenConfigured(ctx, provider, a.ModelID, opt.BaseURL, opt.APIKey)
 			if ctx.Err() != nil {
 				return Reply{}, ctx.Err()
 			}
@@ -129,6 +130,9 @@ func (a Agent) Run(ctx context.Context, task string) (answer string, runErr erro
 		return "", errors.New("没有待继续的任务")
 	}
 	s.ModelID = a.ModelID
+	if s.Provider == "openai" && s.BaseURL == "" {
+		s.BaseURL = a.BaseURL
+	}
 	t := &s.Turns[len(s.Turns)-1]
 	if err = s.save(a.Dir); err != nil {
 		return "", err

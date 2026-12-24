@@ -160,7 +160,14 @@ func (o *options) slash(ctx context.Context, text string) error {
 			provider, id = s.Provider, s.ModelID
 		}
 		if arg != "" {
-			api, err := model.Open(ctx, provider, arg)
+			base, key, err := o.apiConnection()
+			if provider != "openai" {
+				base, key, err = "", "", nil
+			}
+			if err != nil {
+				return err
+			}
+			api, err := model.OpenConfigured(ctx, provider, arg, base, key)
 			if err != nil {
 				return err
 			}

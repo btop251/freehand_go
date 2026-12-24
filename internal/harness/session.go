@@ -28,6 +28,7 @@ type Session struct {
 	ID            string    `json:"id"`
 	Provider      string    `json:"provider"`
 	ModelID       string    `json:"model"`
+	BaseURL       string    `json:"api_base,omitempty"`
 	Memory        string    `json:"memory"`
 	Workspace     string    `json:"workspace,omitempty"`
 	Instructions  string    `json:"instructions,omitempty"`

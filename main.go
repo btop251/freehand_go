@@ -129,20 +129,46 @@ func (o options) execute(ctx context.Context, task string, emit func(harness.Eve
 func (o options) start(ctx context.Context, s harness.Session, task string, emit func(harness.Event)) error {
 	dir := filepath.Join(o.Root, s.ID)
 	a := harness.Agent{Dir: dir, ModelID: s.ModelID, MaxTurns: o.MaxTurns, Price: o.Price, Emit: emit}
+	var base, key string
+	if s.Provider == "openai" {
+		var err error
+		base, key, err = o.apiConnection()
+		if err != nil {
+			return err
+		}
+		if s.BaseURL != "" && s.BaseURL != base {
+			return errors.New("该会话使用不同的接口地址，请切回原地址或新建会话")
+		}
+		if s.BaseURL == "" && len(s.Turns) > 0 && o.connection.APIKey != "" && os.Getenv("OPENAI_API_KEY") == "" {
+			return errors.New("旧会话未记录接口地址，请使用原环境变量配置或新建会话")
+		}
+		a.BaseURL = base
+	}
 	emit(harness.Event{Time: time.Now(), Session: s.ID, Type: "session", Text: fmt.Sprintf("%s · %s · %s", s.Provider, s.ModelID, s.ID)})
 	if s.Provider == "demo" {
 		task, a.Model = harness.Demo()
 	} else {
-		a.Connect(s.Provider, model.Options{Stream: o.Stream, Retries: o.Retries, Timeout: time.Duration(o.Timeout) * time.Second})
+		a.Connect(s.Provider, model.Options{Stream: o.Stream, Retries: o.Retries, Timeout: time.Duration(o.Timeout) * time.Second, BaseURL: base, APIKey: key})
 	}
 	_, err := a.Run(ctx, task)
 	return err
 }
 func models(ctx context.Context, o options) error {
-	if o.Provider != "magpie" {
-		return errors.New("目前仅支持列出 Magpie 的模型，请使用 models --provider magpie；直连模型请查看服务商文档")
+	var ids []string
+	var err error
+	if o.Provider == "magpie" {
+		_, ids, err = model.Catalog(ctx)
+	} else {
+		base, key, e := o.apiConnection()
+		if e != nil {
+			return e
+		}
+		var api model.API
+		api, err = model.OpenConfigured(ctx, "openai", "catalog", base, key)
+		if err == nil {
+			ids, err = api.Models(ctx)
+		}
 	}
-	_, ids, err := model.Catalog(ctx)
 	if err != nil {
 		return err
 	}

@@ -35,6 +35,7 @@ type webApp struct {
 	host, token string
 	ctx         context.Context
 	mu          sync.Mutex
+	settingsMu  sync.Mutex
 	jobs        map[string]*job
 	wg          sync.WaitGroup
 }
@@ -120,6 +121,13 @@ type webView struct {
 }
 
 func (a *webApp) render(w http.ResponseWriter, r *http.Request) error {
+	if r.URL.Path == "/settings" {
+		notice := ""
+		if r.URL.Query().Get("saved") == "1" {
+			notice = "模型设置已保存。"
+		}
+		return a.showSettings(w, notice, "", nil)
+	}
 	id := r.URL.Query().Get("id")
 	v := webView{Token: a.token, Tick: time.Now().UnixNano()}
 	if id != "" {
@@ -156,7 +164,7 @@ func (a *webApp) render(w http.ResponseWriter, r *http.Request) error {
 		_, err = os.Stat(filepath.Join(dir, "redo"))
 		v.Redo = err == nil
 	} else {
-		o := a.options
+		o := a.currentOptions()
 		v.Current = harness.Session{Provider: o.Provider, Memory: o.Memory, ModelID: o.Model, Workspace: o.Workspace}
 		if o.Workspace != "" {
 			v.Current.Workspace = filepath.Base(o.Workspace)
@@ -189,8 +197,14 @@ func (a *webApp) render(w http.ResponseWriter, r *http.Request) error {
 	return page.Execute(w, v)
 }
 func (a *webApp) post(w http.ResponseWriter, r *http.Request) error {
+	if r.URL.Path == "/settings" {
+		return a.saveSettings(w, r)
+	}
+	if r.URL.Path == "/settings/models" {
+		return a.listSettingsModels(w, r)
+	}
 	id := r.PostForm.Get("id")
-	o := a.options
+	o := a.currentOptions()
 	o.Resume = id
 	dir := ""
 	if id != "" {

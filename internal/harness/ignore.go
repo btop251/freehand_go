@@ -16,14 +16,14 @@ func excluded(name string) bool {
 	case ".git", ".freehand", ".freehandignore", "node_modules", ".venv", ".ssh", ".aws",
 		".gnupg", ".kube", ".docker", ".config", ".codex", ".idea", ".vscode", ".netrc",
 		".npmrc", ".pypirc", ".git-credentials", ".env", "id_rsa", "id_dsa", "id_ecdsa",
-		"id_ed25519", "credentials.json", "secrets.json", "config.local.json", "go_freehand", "freehand_go":
+		"id_ed25519", "credentials.json", "connection.json", "secrets.json", "config.local.json", "go_freehand", "freehand_go":
 		return true
 	}
 	switch filepath.Ext(name) {
 	case ".pem", ".key", ".p12", ".pfx", ".jks", ".kdbx", ".log", ".jsonl":
 		return true
 	}
-	return strings.HasPrefix(name, ".env.") || strings.HasSuffix(name, ".local.json") || strings.HasSuffix(name, ".local.md")
+	return strings.HasPrefix(name, ".env.") || strings.HasPrefix(name, ".connection-") || strings.HasSuffix(name, ".local.json") || strings.HasSuffix(name, ".local.md")
 }
 
 type importRules struct {

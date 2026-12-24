@@ -24,18 +24,15 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=false -o go_freehand .
 
 ## 接入真实模型
 
-默认使用兼容 OpenAI Chat Completions 的接口。请设置 `OPENAI_API_KEY` 和 `OPENAI_MODEL`，需要使用其他兼容服务时设置 `OPENAI_BASE_URL`。模型必须支持工具调用。请在终端安全地输入密钥，避免将密钥写入项目文件。
+默认使用兼容 OpenAI Chat Completions 的接口。启动 Web 后点击“模型设置”，可以选择供应商、填写接口地址和 API Key，并输入或获取模型 ID。模型需要支持工具调用。设置保存在本机用户配置目录，密钥以仅当前用户可读的明文文件保存。
 
 ```bash
-read -rs -p 'API key> ' OPENAI_API_KEY && echo
-export OPENAI_API_KEY
-export OPENAI_MODEL='你的模型 ID'
 ./go_freehand doctor
-./go_freehand chat       # 交互终端，输入 /help 查看命令
-./go_freehand web        # 打开终端打印的本机地址
+./go_freehand web        # 打开终端打印的本机地址，进入模型设置
+./go_freehand chat       # 交互终端，使用已保存的设置
 ```
 
-当前 Web 界面可填写模型 ID，服务商和密钥通过启动参数、用户配置或环境变量设置。当前尚不支持原版的 ChatGPT 账号登录和 Web 凭据设置。
+终端也可以通过 `OPENAI_API_KEY`、`OPENAI_MODEL`、`OPENAI_BASE_URL`、`--model`、`--api-base` 和配置文件设置。详见[使用手册](docs/usage.md#配置与脚本)。目前支持 OpenAI 兼容接口和 Magpie，尚不支持原版的 ChatGPT 账号登录与原生 Anthropic 等接口。
 
 也可以显式使用本机 [Magpie](https://usemagpie.ai/docs/integrate)，在 Magpie 中启用 WorkBuddy 后执行。
 

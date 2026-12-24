@@ -17,6 +17,7 @@ import (
 type config struct {
 	Provider string        `json:"provider"`
 	Model    string        `json:"model"`
+	BaseURL  string        `json:"api_base,omitempty"`
 	Memory   string        `json:"memory"`
 	MaxTurns int           `json:"max_turns"`
 	Stream   bool          `json:"stream"`
@@ -26,6 +27,7 @@ type config struct {
 }
 type options struct {
 	config
+	connection                                     connection
 	Root, Workspace, Resume, Task, Output, Command string
 	Live, JSON, Continue, Retry, List, WithTools   bool
 	Port                                           int
@@ -95,6 +97,7 @@ func parse(args []string) (options, error) {
 	flags.StringVar(&o.Task, "p", "", "真实模型任务")
 	flags.StringVar(&o.Provider, "provider", o.Provider, "magpie 或 openai")
 	flags.StringVar(&o.Model, "model", o.Model, "模型 ID，默认读取 OPENAI_MODEL；Magpie 使用其默认模型")
+	flags.StringVar(&o.BaseURL, "api-base", o.BaseURL, "兼容接口地址，OPENAI_BASE_URL 优先")
 	flags.StringVar(&o.Memory, "memory", o.Memory, "edit 或 append")
 	flags.IntVar(&o.MaxTurns, "max-turns", o.MaxTurns, "单次任务最大模型轮数")
 	flags.IntVar(&o.Retries, "retries", o.Retries, "瞬时请求错误最多重试次数")
@@ -122,6 +125,13 @@ func parse(args []string) (options, error) {
 	o.config, err = loadConfig(path, set["config"])
 	if err != nil {
 		return o, err
+	}
+	o.connection, err = readConnection()
+	if err != nil {
+		return o, err
+	}
+	if !set["config"] && o.connection.Provider != "" {
+		o.Provider, o.Model, o.BaseURL = o.connection.Provider, o.connection.Model, o.connection.BaseURL
 	}
 	configuredProvider := o.Provider
 	if err = flags.Parse(args); err != nil {

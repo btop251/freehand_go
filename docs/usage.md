@@ -78,7 +78,23 @@ printf '%s\n' '只用一句话解释 goroutine。' | ./go_freehand -p -
 
 默认每次任务最多请求 32 轮，`--max-turns` 可改。每轮总超时 `--timeout 120` 秒，网络错误、408、429 和 5xx 在成功响应前按退避策略最多重试 `--retries 2` 次。已开始返回的流若中断，程序会停止并保留会话。每条 Bash 命令由模型指定 1 至 60 秒超时。
 
-默认供应商是 `openai`，通过兼容 Chat Completions 工具调用的接口直连。程序从 `OPENAI_API_KEY` 和 `OPENAI_MODEL` 读取密钥和模型名，`--model` 优先。`OPENAI_BASE_URL` 默认为 `https://api.openai.com/v1`，仅允许 HTTPS 或回环 HTTP，不接受 URL 内嵌凭据、查询参数和片段。不要将密钥写进配置或项目文件。需要通过 Magpie 使用 WorkBuddy 时，显式传入 `--provider magpie`。已保存的配置若仍指定 `magpie`，会继续生效，请修改该配置。Web 界面暂不提供服务商、接口地址或凭据的设置入口。
+### 模型设置
+
+运行 `./go_freehand web` 后，点击侧栏“模型设置”。选择 OpenAI 兼容接口或 Magpie，填写接口根地址、API Key 和模型 ID。保存连接后，可以通过“获取已保存连接的模型列表”从 `/models` 选择模型，服务不提供列表时可手动填写。回环地址的本地服务可不填 API Key。
+
+Web 设置保存在用户配置目录下的 `go-freehand/connection.json`，密钥以明文保存，文件权限为 `0600`。页面不会再次显示密钥。留空保留现有密钥，勾选删除则移除。修改接口地址时需要重新输入密钥，程序不会自动把旧密钥发送给新地址。会话记录原接口地址，恢复时若地址不同需要切回原地址或新建会话。没有地址记录的旧直连会话需要使用原环境变量配置，或新建会话。
+
+终端仍可使用环境变量及配置文件。`OPENAI_API_KEY` 和 `OPENAI_BASE_URL` 优先于 Web 保存的密钥和地址。模型优先级依次为命令行 `--model`、用户配置或 Web 保存的模型、`OPENAI_MODEL`。显式 `--config` 使用指定配置的供应商、模型和 `api_base`，已保存的密钥仅在地址一致时复用。Web 设置页会提示当前进程中生效的环境变量。未显式指定 `--config` 时，Web 保存的连接优先于自动读取配置文件里的供应商、模型和地址，其他参数仍来自配置文件。
+
+```bash
+# 密钥输入不回显，也不写入 shell 历史
+read -rs -p 'API key> ' OPENAI_API_KEY && echo
+export OPENAI_API_KEY
+export OPENAI_MODEL='你的模型 ID'
+./go_freehand --api-base https://api.openai.com/v1 -p '解释这段代码'
+```
+
+兼容接口只允许 HTTPS 或本机回环 HTTP，地址不能包含用户名、密码、查询参数或片段。Magpie 使用本机网关自己的凭据，显式传 `--provider magpie`。当前尚未实现 ChatGPT 账号登录或原生 Anthropic 等协议。
 
 ## 数据与执行边界
 

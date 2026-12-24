@@ -102,3 +102,26 @@ func TestDirectEndpointValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestLocalModelWithoutAPIKey(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" {
+			t.Error("empty key should not add a bearer header")
+		}
+		fmt.Fprint(w, `{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"ok"}}]}`)
+	}))
+	defer server.Close()
+	t.Setenv("OPENAI_BASE_URL", server.URL)
+	api, err := Open(context.Background(), "openai", "local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = api.Chat(context.Background(), []Message{{Role: "user", Content: "hi"}}); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("OPENAI_BASE_URL", "https://example.invalid/v1")
+	if _, err = Open(context.Background(), "openai", "remote"); err == nil {
+		t.Fatal("remote endpoint should require a key")
+	}
+}

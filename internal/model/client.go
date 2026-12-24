@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"strings"
 	"time"
 )
 
@@ -55,6 +56,11 @@ type API struct {
 const DefaultDeepSeek = "workbuddy/deepseek-v4.1-flash"
 
 func Open(ctx context.Context, provider, name string) (API, error) {
+	return OpenConfigured(ctx, provider, name, "", "")
+}
+
+// OpenConfigured uses explicit connection settings when provided.
+func OpenConfigured(ctx context.Context, provider, name, base, key string) (API, error) {
 	switch provider {
 	case "magpie":
 		if name == "" {
@@ -72,20 +78,29 @@ func Open(ctx context.Context, provider, name string) (API, error) {
 		}
 		return API{}, fmt.Errorf("Magpie 未提供 %q，请用 models 查看可用模型", name)
 	case "openai":
-		api := API{Base: os.Getenv("OPENAI_BASE_URL"), Name: name, Key: os.Getenv("OPENAI_API_KEY")}
+		api := API{Base: base, Name: name, Key: key}
+		if api.Base == "" {
+			api.Base = os.Getenv("OPENAI_BASE_URL")
+		}
+		if api.Key == "" {
+			api.Key = os.Getenv("OPENAI_API_KEY")
+		}
 		if api.Base == "" {
 			api.Base = "https://api.openai.com/v1"
 		}
 		if api.Name == "" {
 			api.Name = os.Getenv("OPENAI_MODEL")
 		}
-		if api.Name == "" || api.Key == "" {
-			return API{}, errors.New("请设置 OPENAI_API_KEY 并通过 -model 或 OPENAI_MODEL 指定模型")
-		}
 		u, err := url.Parse(api.Base)
 		if err != nil || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" ||
 			(u.Scheme != "https" && !(u.Scheme == "http" && (net.ParseIP(u.Hostname()).IsLoopback() || u.Hostname() == "localhost"))) {
 			return API{}, errors.New("OPENAI_BASE_URL 应为无凭据、查询参数或片段的 HTTPS 地址，仅回环地址可用 HTTP")
+		}
+		if api.Name == "" {
+			return API{}, errors.New("请指定模型 ID 或设置 OPENAI_MODEL")
+		}
+		if api.Key == "" && !(net.ParseIP(u.Hostname()).IsLoopback() || u.Hostname() == "localhost") {
+			return API{}, errors.New("请在模型设置或 OPENAI_API_KEY 中提供 API Key")
 		}
 		return api, nil
 	default:
@@ -132,6 +147,39 @@ func Catalog(ctx context.Context) (API, []string, error) {
 	return api, ids, nil
 }
 
+// Models fetches a compatible service's catalog without returning error bodies.
+func (api API) Models(ctx context.Context) ([]string, error) {
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(api.Base, "/")+"/models", nil)
+	if err != nil {
+		return nil, errors.New("无法创建模型列表请求")
+	}
+	res, err := api.send(req)
+	if err != nil {
+		return nil, errors.New("无法连接模型接口")
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("模型列表请求失败 (%s)", res.Status)
+	}
+	var body struct {
+		Data []struct {
+			ID string `json:"id"`
+		} `json:"data"`
+	}
+	if err = json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&body); err != nil {
+		return nil, errors.New("模型列表格式无效")
+	}
+	ids := make([]string, 0, len(body.Data))
+	for _, item := range body.Data {
+		if item.ID != "" && len(item.ID) <= 256 && len(ids) < 1000 {
+			ids = append(ids, item.ID)
+		}
+	}
+	return ids, nil
+}
+
 var tools = json.RawMessage(`[{
   "type": "function",
   "function": {
@@ -152,7 +200,9 @@ var tools = json.RawMessage(`[{
 var ErrRejected = errors.New("接口拒绝请求")
 
 func (api API) send(req *http.Request) (*http.Response, error) {
-	req.Header.Set("Authorization", "Bearer "+api.Key)
+	if api.Key != "" {
+		req.Header.Set("Authorization", "Bearer "+api.Key)
+	}
 	// 不跟随跳转，避免将任务和认证信息转发给其他服务。
 	client := http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
