@@ -257,6 +257,14 @@ func TestSwitchToMagpiePreservesDirectCredential(t *testing.T) {
 	if err != nil || o.Provider != "magpie" || o.Model != "workbuddy/test" {
 		t.Fatal("provider not restored", err)
 	}
+	magpie.Set("clear_key", "yes")
+	if request(a, "POST", "/settings", magpie).Code != 303 {
+		t.Fatal("delete while using Magpie failed")
+	}
+	c, err = readConnection()
+	if err != nil || c.APIKey != "" {
+		t.Fatal("saved key was not deleted", err)
+	}
 }
 
 func TestSettingsRejectInsecureDirectoryAndSymlink(t *testing.T) {

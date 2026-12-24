@@ -51,6 +51,19 @@ func (a *webApp) saveSettings(w http.ResponseWriter, r *http.Request) error {
 	c := o.connection
 	c.Provider = provider
 	c.Model = name
+	key := r.PostForm.Get("api_key")
+	if len(key) > 8192 || strings.IndexFunc(key, unicode.IsControl) >= 0 || strings.TrimSpace(key) != key {
+		return errors.New("API Key 格式无效")
+	}
+	if r.PostForm.Get("clear_key") == "yes" && key != "" {
+		return errors.New("请只选择更换或删除密钥")
+	}
+	if r.PostForm.Get("clear_key") == "yes" {
+		c.APIKey = ""
+	}
+	if provider == "magpie" && key != "" {
+		return errors.New("Magpie 使用网关管理凭据，请勿在此输入 API Key")
+	}
 	if provider == "openai" {
 		base, err := normalizeBase(r.PostForm.Get("base_url"))
 		if err != nil {
@@ -60,16 +73,7 @@ func (a *webApp) saveSettings(w http.ResponseWriter, r *http.Request) error {
 			c.APIKey = ""
 		}
 		c.BaseURL = base
-		key := r.PostForm.Get("api_key")
-		if len(key) > 8192 || strings.IndexFunc(key, unicode.IsControl) >= 0 || strings.TrimSpace(key) != key {
-			return errors.New("API Key 格式无效")
-		}
-		if r.PostForm.Get("clear_key") == "yes" && key != "" {
-			return errors.New("请只选择更换或删除密钥")
-		}
-		if r.PostForm.Get("clear_key") == "yes" {
-			c.APIKey = ""
-		} else if key != "" {
+		if key != "" {
 			c.APIKey = key
 		}
 	}
