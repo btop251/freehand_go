@@ -36,7 +36,7 @@ func sessions(ctx context.Context, o options) (result error) {
 		return nil
 	}
 	if len(o.Args) < 2 {
-		return errors.New("用法 sessions show|export|diff|undo|redo|compact ID")
+		return errors.New("用法 sessions show|export|diff|undo|redo|compact|fork ID")
 	}
 	action, id := o.Args[0], o.Args[1]
 	if len(o.Args) == 4 && o.Args[2] == "-o" {
@@ -53,6 +53,13 @@ func sessions(ctx context.Context, o options) (result error) {
 		return err
 	}
 	switch action {
+	case "fork":
+		fork, err := harness.Fork(o.Root, id)
+		if err != nil {
+			return err
+		}
+		fmt.Println(fork.ID)
+		return nil
 	case "undo", "redo":
 		if s.Provider == "legacy" {
 			return errors.New("旧会话只读")

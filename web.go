@@ -207,6 +207,15 @@ func (a *webApp) post(w http.ResponseWriter, r *http.Request) error {
 			j.stop()
 		}
 		a.mu.Unlock()
+	case "/fork":
+		if id == "" {
+			return errors.New("请选择会话")
+		}
+		fork, err := harness.Fork(o.Root, id)
+		if err != nil {
+			return err
+		}
+		id = fork.ID
 	case "/undo", "/redo", "/compact":
 		if dir == "" {
 			return errors.New("请选择会话")

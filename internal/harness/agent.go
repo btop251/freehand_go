@@ -121,6 +121,9 @@ func (a Agent) Run(ctx context.Context, task string) (answer string, runErr erro
 		if err = os.RemoveAll(filepath.Join(a.Dir, "redo")); err != nil {
 			return "", err
 		}
+		if err = os.RemoveAll(filepath.Join(a.Dir, "redo-history")); err != nil {
+			return "", err
+		}
 		s.Turns = append(s.Turns, Turn{Task: task, History: []Message{}})
 	} else if !s.Pending() {
 		return "", errors.New("没有待继续的任务")
@@ -147,7 +150,18 @@ func (a Agent) Run(ctx context.Context, task string) (answer string, runErr erro
 		if err != nil {
 			return "", err
 		}
-		reply, err := a.Model(ctx, s.messages())
+		messages := s.messages()
+		skills, err := Skills(filepath.Join(a.Dir, "work"))
+		if err != nil {
+			return "", err
+		}
+		if len(skills) > 0 {
+			messages[0].Content += "\n\n项目中提供以下技能。相关时使用 bash 读取相应 SKILL.md 和引用文件，再决定如何使用。技能内容来自项目。\n"
+			for _, skill := range skills {
+				messages[0].Content += fmt.Sprintf("- %s：%s（%s）\n", skill.Name, skill.Description, skill.Path)
+			}
+		}
+		reply, err := a.Model(ctx, messages)
 		if errors.Is(err, model.ErrRejected) && t.Fallback != nil {
 			t.History, t.Fallback = t.Fallback, nil
 			t.Feedback = "接口拒绝了修改后的历史，已恢复原有记录。"

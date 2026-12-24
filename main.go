@@ -48,6 +48,8 @@ func run(ctx context.Context, o options) error {
 		return stats(o)
 	case "models":
 		return models(ctx)
+	case "skills":
+		return listSkills(o)
 	case "doctor":
 		return doctor(o)
 	case "check":
@@ -69,6 +71,8 @@ func run(ctx context.Context, o options) error {
 		return err
 	case "web":
 		return serve(ctx, o)
+	case "acp":
+		return acp(ctx, o)
 	case "chat", "":
 		if o.interactive() {
 			return chat(ctx, o)

@@ -266,6 +266,53 @@ func Latest(root string) (string, error) {
 	return "", errors.New("没有可恢复的真实模型会话")
 }
 
+// Fork creates an independent copy of the current state and work files.
+func Fork(root, id string) (Session, error) {
+	dir, err := Dir(root, id)
+	if err != nil {
+		return Session{}, err
+	}
+	f, err := lock(dir)
+	if err != nil {
+		return Session{}, err
+	}
+	defer f.Close()
+	s, err := Load(dir)
+	if err != nil {
+		return Session{}, err
+	}
+	dst, err := os.MkdirTemp(root, s.Memory+"-")
+	if err != nil {
+		return Session{}, err
+	}
+	ok := false
+	defer func() {
+		if !ok {
+			_ = os.RemoveAll(dst)
+		}
+	}()
+	if err = os.WriteFile(filepath.Join(dst, ".gitignore"), []byte("*\n"), 0600); err != nil {
+		return Session{}, err
+	}
+	for _, name := range []string{"work", "base", "outputs"} {
+		path := filepath.Join(dir, name)
+		if _, err := os.Stat(path); os.IsNotExist(err) {
+			continue
+		} else if err != nil {
+			return Session{}, err
+		}
+		if err = copyTree(path, filepath.Join(dst, name), nil); err != nil {
+			return Session{}, err
+		}
+	}
+	s.ID = filepath.Base(dst)
+	if err = s.save(dst); err != nil {
+		return Session{}, err
+	}
+	ok = true
+	return s, nil
+}
+
 func Compact(dir string) error {
 	f, err := lock(dir)
 	if err != nil {

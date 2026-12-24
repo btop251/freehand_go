@@ -41,22 +41,28 @@ func Archive(dir string, w io.Writer) error {
 		if err != nil {
 			return err
 		}
-		defer file.Close()
 		header, err := zip.FileInfoHeader(info)
 		if err != nil {
+			file.Close()
 			return err
 		}
 		header.Name, err = filepath.Rel(work, path)
 		if err != nil {
+			file.Close()
 			return err
 		}
 		header.Method = zip.Deflate
 		dest, err := zw.CreateHeader(header)
 		if err != nil {
+			file.Close()
 			return err
 		}
 		_, err = io.CopyN(dest, file, info.Size())
-		return err
+		closeErr := file.Close()
+		if err != nil {
+			return err
+		}
+		return closeErr
 	})
 	if err != nil {
 		return err

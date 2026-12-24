@@ -1,11 +1,13 @@
-# Go Freehand
+<p align="center"><img src="docs/assets/banner.svg" alt="Go Freehand — 轻量智能体运行环境" width="100%"></p>
 
-[![CI](https://github.com/btop251/freehand_go/actions/workflows/ci.yml/badge.svg)](https://github.com/btop251/freehand_go/actions/workflows/ci.yml)
-**Linux · Go 1.22+ · 仅用 Go 标准库**
+<p align="center"><strong>一个用 Go 构建的轻量智能体运行环境</strong><br>
+在独立工作区内运行命令、管理上下文，并把任务保存在本机。</p>
+
+<p align="center"><a href="https://github.com/btop251/freehand_go/actions/workflows/ci.yml"><img src="https://github.com/btop251/freehand_go/actions/workflows/ci.yml/badge.svg" alt="CI"></a> &nbsp; <strong>Linux · Go 1.22+ · CLI + Web</strong></p>
 
 一个只给模型提供 Bash 工具的编程助手。它在隔离的项目副本里读写代码、运行测试，最后生成可审阅的 Git 补丁。你可以在终端开始任务，在本机 Web 界面继续同一会话。
 
-[使用手册](docs/usage.md) · [历史压缩实验](docs/experiment-01.md) · [安全与隐私](SECURITY.md) · [贡献指南](CONTRIBUTING.md)
+[使用手册](docs/usage.md) · [功能对照](docs/parity.md) · [历史压缩实验](docs/experiment-01.md) · [安全与隐私](SECURITY.md) · [贡献指南](CONTRIBUTING.md)
 
 ## 一分钟跑通
 
@@ -49,7 +51,7 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=false -o go_freehand .
 git -C ../my-project apply --check -p2 < changes.patch
 ```
 
-程序不会自动把改动写回原项目。阅读补丁后按 [手册](docs/usage.md#给它一个项目) 应用。中断后可用 `--resume ID --retry` 继续，`/undo` 和 `/redo` 同步恢复最近一次任务的消息和工作区文件。
+程序不会自动把改动写回原项目。阅读补丁后按 [手册](docs/usage.md#给它一个项目) 应用。中断后可用 `--resume ID --retry` 继续，`/undo` 和 `/redo` 逐步恢复任务的消息和工作区文件。使用 `/fork` 或 `sessions fork ID` 可以复制会话及工作区。
 
 > [!IMPORTANT]
 > 模型命令自动执行。Bash 没有网络，宿主进程仍会把提示和工具结果发给模型。只导入可以交给该服务处理的文件，使用 [`.freehandignore`](docs/usage.md#自定义导入范围) 排除私有内容。请勿公开 `.freehand/`、完整事件日志或 Web 启动链接。
@@ -75,7 +77,13 @@ flowchart LR
 | [模型接入](internal/model/client.go) · [流式协议](internal/model/chat.go) | 网关发现、分段工具参数、重试与用量统计 |
 | [CLI](main.go) · [终端](chat.go) · [Web](web.go) | 交互、脚本调用、事件输出、会话导出 |
 
-项目受 [微软 FreeHand](https://github.com/microsoft/FreeHand) 启发，是独立的 Go 实现。HTML、CSS 和提示词嵌入同一个二进制。当前面向 Linux，不含 Electron 桌面端、ACP/MCP 集成或专有账号登录流程。
+项目受 [微软 FreeHand](https://github.com/microsoft/FreeHand) 启发，是独立的 Go 实现。HTML、CSS 和提示词嵌入同一个二进制。当前面向 Linux。ACP 支持文本会话的基础协议，项目技能支持 `.agents/skills` 中的 `SKILL.md`。MCP、图片输入、原生桌面端、Windows 和 macOS 尚未实现。
+
+## 技能与编辑器
+
+通过 `--workspace` 导入项目时，程序会发现项目中的 `.agents/skills/<技能名>/SKILL.md`，并将名称、说明和路径提供给模型。模型可以按需用 Bash 阅读完整文件。使用 `./go_freehand skills --workspace ../my-project` 查看技能。
+
+`./go_freehand acp` 提供基于标准输入输出的 ACP 基础接口，支持创建与恢复会话、文本请求、文本流和取消。当前不支持图片、音频及客户端传入的 MCP 服务。
 
 ## 开发验证
 

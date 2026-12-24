@@ -81,8 +81,8 @@ func parse(args []string) (options, error) {
   go_freehand -c -p '追问'            继续最近会话
   go_freehand --resume ID --retry     恢复中断的任务
   go_freehand web                     在本机浏览器使用
-  go_freehand sessions [show|export|diff|undo|redo|compact] [ID]
-  go_freehand models | doctor | stats | check
+  go_freehand sessions [show|export|diff|undo|redo|compact|fork] [ID]
+  go_freehand models | skills | doctor | stats | check | acp
 
 所有选项放在命令后、位置参数前。chat、web 提交任务、check 和 -p 会使用真实模型。
 `)

@@ -9,6 +9,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
+	"strings"
+	"time"
 )
 
 func New(root, provider, modelID, memory, workspace string) (Session, error) {
@@ -142,18 +145,22 @@ func copyTree(src, dst string, rules *importRules) error {
 		if err != nil {
 			return err
 		}
-		defer in.Close()
 		out, err := os.OpenFile(dest, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600|info.Mode().Perm()&0100)
 		if err != nil {
+			in.Close()
 			return err
 		}
 		n, err := io.Copy(out, io.LimitReader(in, left+1))
 		closeErr := out.Close()
+		inErr := in.Close()
 		if err != nil {
 			return err
 		}
 		if closeErr != nil {
 			return closeErr
+		}
+		if inErr != nil {
+			return inErr
 		}
 		left -= n
 		if left < 0 {
@@ -181,7 +188,15 @@ func checkpoint(dir, name string) error {
 		return err
 	}
 	target := filepath.Join(dir, name)
-	if err = os.RemoveAll(target); err != nil {
+	if _, err = os.Stat(target); err == nil {
+		stack := filepath.Join(dir, name+"-history")
+		if err = os.MkdirAll(stack, 0700); err != nil {
+			return err
+		}
+		if err = os.Rename(target, filepath.Join(stack, fmt.Sprintf("%020d", time.Now().UnixNano()))); err != nil {
+			return err
+		}
+	} else if !os.IsNotExist(err) {
 		return err
 	}
 	return os.Rename(tmp, target)
@@ -226,7 +241,28 @@ func Rewind(dir string, redo bool) error {
 	if err = s.save(dir); err != nil {
 		return err
 	}
-	return os.RemoveAll(src)
+	if err = os.RemoveAll(src); err != nil {
+		return err
+	}
+	stack := filepath.Join(dir, from+"-history")
+	items, err := os.ReadDir(stack)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var names []string
+	for _, item := range items {
+		if item.IsDir() && !strings.HasPrefix(item.Name(), ".") {
+			names = append(names, item.Name())
+		}
+	}
+	if len(names) == 0 {
+		return nil
+	}
+	sort.Strings(names)
+	return os.Rename(filepath.Join(stack, names[len(names)-1]), src)
 }
 
 func Diff(ctx context.Context, dir string, w io.Writer) error {

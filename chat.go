@@ -10,12 +10,15 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/btop251/freehand_go/internal/harness"
 	"github.com/btop251/freehand_go/internal/model"
 )
 
 const help = `/new 新会话    /list 会话列表    /resume ID 切换会话    /show 查看记录
 /model [ID] 查询或切换模型    /status 用量    /retry 继续中断的任务
 /compact 省略旧工具结果    /undo 撤销上次任务    /redo 重做
+/fork 分叉当前会话
+/skills 查看项目技能
 /export 文件.html 或 文件.json    /exit 退出    Ctrl+C 取消当前任务`
 
 func chat(ctx context.Context, o options) error {
@@ -117,6 +120,19 @@ func (o *options) slash(ctx context.Context, text string) error {
 	case "/new":
 		o.Resume = ""
 		return nil
+	case "/fork", "/branch":
+		if o.Resume == "" {
+			return errors.New("尚未选择会话")
+		}
+		s, err := harness.Fork(o.Root, o.Resume)
+		if err != nil {
+			return err
+		}
+		o.Resume = s.ID
+		fmt.Fprintln(os.Stderr, "已切换到分叉会话", s.ID)
+		return nil
+	case "/skills":
+		return listSkills(*o)
 	case "/list":
 		return sessions(ctx, options{Root: o.Root})
 	case "/resume":

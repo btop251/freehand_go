@@ -109,7 +109,7 @@ input[list]{max-width:calc(100% - 92px);font-size:10.5px;padding-inline:6px}
 {{if .Running}}<div class="live"><code>{{.Status}}</code><form method="post" action="/stop">{{template "fields" .}}<button class="pill">停止任务</button></form></div><p class="answer">{{.Stream}}</p>
 {{else}}
 {{if .Current.ID}}<div class="actions">
-{{if not .ReadOnly}}<form method="post">{{template "fields" .}}<div class="row">{{if .Current.Pending}}<button formaction="/retry" class="pill">继续任务</button>{{end}}{{if .Undo}}<button formaction="/undo">撤销</button>{{end}}{{if .Redo}}<button formaction="/redo">重做</button>{{end}}{{if .Current.Turns}}<button formaction="/compact">压缩上下文</button>{{end}}</div></form>{{else}}只读记录{{end}}
+{{if not .ReadOnly}}<form method="post">{{template "fields" .}}<div class="row">{{if .Current.Pending}}<button formaction="/retry" class="pill">继续任务</button>{{end}}{{if .Undo}}<button formaction="/undo">撤销</button>{{end}}{{if .Redo}}<button formaction="/redo">重做</button>{{end}}{{if .Current.Turns}}<button formaction="/compact">压缩上下文</button><button formaction="/fork">分叉会话</button>{{end}}</div></form>{{else}}只读记录{{end}}
 <a href="/files?id={{.Current.ID}}">工作区 ZIP ↓</a><a style="margin-left:0" href="/export?id={{.Current.ID}}">导出问答 HTML ↓</a></div>{{end}}
 {{if not .ReadOnly}}
 <form class="composer" action="/run" method="post">{{template "fields" .}}

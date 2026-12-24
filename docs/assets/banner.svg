@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">Go Freehand</title><desc id="desc">一个用 Go 构建的轻量智能体运行环境</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102824"/><stop offset="1" stop-color="#173b35"/></linearGradient><linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd99c"/><stop offset="1" stop-color="#e99667"/></linearGradient><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#b0d8c2" stroke-opacity=".06"/></pattern></defs>
+<rect width="1200" height="320" rx="16" fill="url(#bg)"/><rect width="1200" height="320" rx="16" fill="url(#grid)"/>
+<path d="M840 260C900 280 926 219 895 211C864 203 882 265 947 227" fill="none" stroke="#dca981" stroke-dasharray="5 8" stroke-width="2"/>
+<g transform="translate(845 24) rotate(-5 110 95)" stroke="#4b3426" stroke-width="2" stroke-linejoin="round"><path d="M25 109 250 25 164 180 120 137Z" fill="url(#accent)"/><path d="m95 129 155-104-130 119-25 46Z" fill="#ffe5be"/><path d="m95 190 25-46 24 23Z" fill="#c9704f"/><path d="M120 144 250 25 164 180Z" fill="#f4b47d"/></g>
+<text x="70" y="89" fill="#a8cfb5" font-family="ui-monospace,monospace" font-size="16" letter-spacing="4">A GO AGENT HARNESS</text>
+<text x="66" y="180" fill="#fff6e5" font-family="Georgia,serif" font-size="76" font-weight="bold" letter-spacing="-3">Go Freehand<tspan fill="#f0af7b">.</tspan></text>
+<text x="70" y="230" fill="#c0dbca" font-family="system-ui,sans-serif" font-size="22">给模型空间，也给执行过程边界。</text>
+<text x="70" y="278" fill="#88b29b" font-family="ui-monospace,monospace" font-size="14" letter-spacing="2">GO  /  BASH  /  SESSIONS  /  LOCAL WEB</text>
+</svg>

@@ -51,12 +51,13 @@ AGENTS.md
 | 导出含命令与输出的完整对话 | `./go_freehand sessions --with-tools export ID -o session.json` |
 | 撤销或重做最近一次任务 | `./go_freehand sessions undo ID` 或 `sessions redo ID` |
 | 压缩后续请求中的旧上下文 | `./go_freehand sessions compact ID` |
+| 分叉会话 | `./go_freehand sessions fork ID` |
 | 汇总单个会话的用量 | `./go_freehand stats --resume ID` |
 
-交互中用 `/help` 查看 `/new`、`/list`、`/resume ID`、`/model ID`、`/show`、`/status`、`/compact`、`/undo`、`/redo`、`/retry`、`/export 路径` 和 `/exit`。按 **Ctrl+C** 会取消当前模型请求或命令，随后可在同一会话继续输入。原版 `-live '任务'` 用法仍然有效。
+交互中用 `/help` 查看 `/new`、`/list`、`/resume ID`、`/model ID`、`/show`、`/status`、`/compact`、`/undo`、`/redo`、`/fork`、`/skills`、`/retry`、`/export 路径` 和 `/exit`。按 **Ctrl+C** 会取消当前模型请求或命令，随后可在同一会话继续输入。原版 `-live '任务'` 用法仍然有效。
 
 * `--retry` 从磁盘里已保存的工具结果继续。中断时正在执行的命令可能已经写入文件，程序会标记完成情况未知，让模型先检查。直接提交新问题会保留已有文件，跳过前面未完成的对话。
-* `/compact` 在后续请求中保留已完成任务的用户提问与最终回答，省略中间工具消息。当前未完成的任务保持原样。`/undo` 与 `/redo` 同步恢复对话和工作区文件，保留一级恢复点。日志、历史用量和大输出文件不会回滚。
+* `/compact` 在后续请求中保留已完成任务的用户提问与最终回答，省略中间工具消息。当前未完成的任务保持原样。`/undo` 与 `/redo` 同步恢复对话和工作区文件，保留逐次恢复点。日志、历史用量和大输出文件不会回滚。
 * 旧版实验目录缺少原始用户任务，按只读记录列出，可查看或导出。最近会话选择会跳过旧版实验、离线演示和空会话。
 * 本机 Web 只监听 `127.0.0.1`。启动时生成含临时访问凭据的链接，请勿转发。任务运行期间页面自动刷新，可停止、继续、切换模型、导出 HTML 或下载工作区 ZIP。浏览器关闭后服务仍在终端运行，按 Ctrl+C 结束服务。
 
@@ -91,7 +92,7 @@ printf '%s\n' '只用一句话解释 goroutine。' | ./go_freehand -p -
 | `outputs/` | 超过 8192 字节的工具输出，单次最多保存前 16 MiB |
 | `metrics.jsonl` | 每轮成功请求的历史字节数、耗时、实际用量和费用估算 |
 | `journal.jsonl` | 任务、命令、结果、回滚和错误事件，可能包含敏感内容 |
-| `undo/`、`redo/` | 最近一次任务的恢复点 |
+| `undo/`、`redo/`、`undo-history/`、`redo-history/` | 逐次任务的恢复点 |
 
 缓存输入已包含在总输入内。`--input-price`、`--cached-price`、`--output-price` 按每百万 token 的美元价格计。所需价格或接口用量缺失时不估算金额，配置里的 `-1` 表示未知。
 
