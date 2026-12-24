@@ -47,8 +47,8 @@ go test -count=1 -v -run '^TestChatRejectsEditedHistory$' ./internal/harness
 
 ```bash
 task='先用 seq 1 1000 | tee numbers.txt 展示并保存数字，再单独运行一条命令读取文件求和，最后给出总和。'
-go run . -live -max-turns 6 -memory append "$task"
-go run . -live -max-turns 6 -memory edit "$task"
+go run . -live -provider magpie -max-turns 6 -memory append "$task"
+go run . -live -provider magpie -max-turns 6 -memory edit "$task"
 ```
 
 先检查两个工作区中的 `numbers.txt` 和最终结果，再比较 `metrics.jsonl` 中的输入 token、缓存命中、输出 token 及耗时。缓存命中已包含在输入中。检查 `journal.jsonl` 中是否有 `edit` 事件。模型可能不会主动整理历史，工具命令也可能不同，不能把两次运行之间的差异直接归因于历史压缩。建议交替运行两种策略，保留失败和超出轮数的样本。

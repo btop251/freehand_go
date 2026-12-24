@@ -47,7 +47,7 @@ func run(ctx context.Context, o options) error {
 	case "stats":
 		return stats(o)
 	case "models":
-		return models(ctx)
+		return models(ctx, o)
 	case "skills":
 		return listSkills(o)
 	case "doctor":
@@ -138,7 +138,10 @@ func (o options) start(ctx context.Context, s harness.Session, task string, emit
 	_, err := a.Run(ctx, task)
 	return err
 }
-func models(ctx context.Context) error {
+func models(ctx context.Context, o options) error {
+	if o.Provider != "magpie" {
+		return errors.New("目前仅支持列出 Magpie 的模型，请使用 models --provider magpie；直连模型请查看服务商文档")
+	}
 	_, ids, err := model.Catalog(ctx)
 	if err != nil {
 		return err

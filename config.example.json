@@ -1,6 +1,6 @@
 {
-  "provider": "magpie",
-  "model": "workbuddy/deepseek-v4.1-flash",
+  "provider": "openai",
+  "model": "",
   "memory": "edit",
   "stream": true,
   "max_turns": 32,

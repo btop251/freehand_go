@@ -33,7 +33,7 @@ type options struct {
 }
 
 func defaults() config {
-	return config{Provider: "magpie", Memory: "edit", MaxTurns: 32, Stream: true, Retries: 2, Timeout: 120, Price: harness.Price{Input: -1, Cached: -1, Output: -1}}
+	return config{Provider: "openai", Memory: "edit", MaxTurns: 32, Stream: true, Retries: 2, Timeout: 120, Price: harness.Price{Input: -1, Cached: -1, Output: -1}}
 }
 
 func loadConfig(path string, required bool) (config, error) {
@@ -94,7 +94,7 @@ func parse(args []string) (options, error) {
 	flags.BoolVar(&o.Live, "live", false, "启用真实模型，保留旧用法")
 	flags.StringVar(&o.Task, "p", "", "真实模型任务")
 	flags.StringVar(&o.Provider, "provider", o.Provider, "magpie 或 openai")
-	flags.StringVar(&o.Model, "model", o.Model, "模型 ID，默认使用 WorkBuddy DeepSeek V4.1 Flash")
+	flags.StringVar(&o.Model, "model", o.Model, "模型 ID，默认读取 OPENAI_MODEL；Magpie 使用其默认模型")
 	flags.StringVar(&o.Memory, "memory", o.Memory, "edit 或 append")
 	flags.IntVar(&o.MaxTurns, "max-turns", o.MaxTurns, "单次任务最大模型轮数")
 	flags.IntVar(&o.Retries, "retries", o.Retries, "瞬时请求错误最多重试次数")

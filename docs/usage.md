@@ -78,7 +78,7 @@ printf '%s\n' '只用一句话解释 goroutine。' | ./go_freehand -p -
 
 默认每次任务最多请求 32 轮，`--max-turns` 可改。每轮总超时 `--timeout 120` 秒，网络错误、408、429 和 5xx 在成功响应前按退避策略最多重试 `--retries 2` 次。已开始返回的流若中断，程序会停止并保留会话。每条 Bash 命令由模型指定 1 至 60 秒超时。
 
-兼容 Chat Completions 工具调用的直连服务可用 `--provider openai`。程序从 `OPENAI_API_KEY` 和 `OPENAI_MODEL` 读取密钥和模型名，`--model` 优先。`OPENAI_BASE_URL` 默认为 `https://api.openai.com/v1`，仅允许 HTTPS 或回环 HTTP，不接受 URL 内嵌凭据、查询参数和片段。不要将密钥写进配置或项目文件。
+默认供应商是 `openai`，通过兼容 Chat Completions 工具调用的接口直连。程序从 `OPENAI_API_KEY` 和 `OPENAI_MODEL` 读取密钥和模型名，`--model` 优先。`OPENAI_BASE_URL` 默认为 `https://api.openai.com/v1`，仅允许 HTTPS 或回环 HTTP，不接受 URL 内嵌凭据、查询参数和片段。不要将密钥写进配置或项目文件。需要通过 Magpie 使用 WorkBuddy 时，显式传入 `--provider magpie`。已保存的配置若仍指定 `magpie`，会继续生效，请修改该配置。Web 界面暂不提供服务商、接口地址或凭据的设置入口。
 
 ## 数据与执行边界
 

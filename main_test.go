@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/btop251/freehand_go/internal/harness"
+	"github.com/btop251/freehand_go/internal/model"
 )
 
 func TestConfigAndFlags(t *testing.T) {
@@ -37,6 +38,28 @@ func TestConfigAndFlags(t *testing.T) {
 		if _, err = parse(args); err == nil {
 			t.Errorf("应拒绝 %v", args)
 		}
+	}
+}
+
+func TestDefaultProviderAndMagpieOverride(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", root)
+	t.Setenv("OPENAI_MODEL", "test-model")
+	o, err := parse([]string{"--home", root, "-p", "hello"})
+	if err != nil || o.Provider != "openai" {
+		t.Fatalf("default provider = %q, error = %v", o.Provider, err)
+	}
+	s, err := o.session()
+	if err != nil || s.Provider != "openai" || s.ModelID != "test-model" {
+		t.Fatalf("session = %+v, error = %v", s, err)
+	}
+	o, err = parse([]string{"--home", root, "--provider", "magpie", "-p", "hello"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err = o.session()
+	if err != nil || s.Provider != "magpie" || s.ModelID != model.DefaultDeepSeek {
+		t.Fatalf("session = %+v, error = %v", s, err)
 	}
 }
 
@@ -246,6 +269,7 @@ func TestGatewayOfflineThenRetry(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("PATH", root)
 	o := options{config: defaults(), Root: root}
+	o.Provider = "magpie"
 	ctx := context.Background()
 	emit := func(harness.Event) {}
 	id, err := o.execute(ctx, "保存任务", emit)

@@ -24,23 +24,28 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=false -o go_freehand .
 
 ## 接入真实模型
 
-默认通过本机 [Magpie](https://usemagpie.ai/docs/integrate) 调用 WorkBuddy 的 `workbuddy/deepseek-v4.1-flash`。请先在 Magpie 中启用 WorkBuddy。应用通过本机网关识别模型，无需另填密钥。也支持 [OpenAI 兼容接口](docs/usage.md#配置与脚本)。
+默认使用兼容 OpenAI Chat Completions 的接口。请设置 `OPENAI_API_KEY` 和 `OPENAI_MODEL`，需要使用其他兼容服务时设置 `OPENAI_BASE_URL`。模型必须支持工具调用。请在终端安全地输入密钥，避免将密钥写入项目文件。
 
 ```bash
-./go_freehand doctor     # 检查本地程序和沙箱
-./go_freehand models     # 列出网关提供的模型
+read -rs -p 'API key> ' OPENAI_API_KEY && echo
+export OPENAI_API_KEY
+export OPENAI_MODEL='你的模型 ID'
+./go_freehand doctor
 ./go_freehand chat       # 交互终端，输入 /help 查看命令
 ./go_freehand web        # 打开终端打印的本机地址
 ```
 
-提交真实任务会消耗模型额度。单次执行用 `-p`，追加问题用 `-c`，指定会话用 `--resume ID`。
+当前 Web 界面可填写模型 ID，服务商和密钥通过启动参数、用户配置或环境变量设置。当前尚不支持原版的 ChatGPT 账号登录和 Web 凭据设置。
+
+也可以显式使用本机 [Magpie](https://usemagpie.ai/docs/integrate)，在 Magpie 中启用 WorkBuddy 后执行。
 
 ```bash
-./go_freehand -p '计算 1 到 100 的平方和，写入 sum.txt。'
-./go_freehand -c --model workbuddy/deepseek-v4-pro -p '读回文件，用另一种方法核对。'
-./go_freehand --list
-./go_freehand stats
+./go_freehand models --provider magpie
+./go_freehand --provider magpie -p '计算 1 到 100 的平方和。'
+./go_freehand -c --model workbuddy/deepseek-v4-pro -p '用另一种方法核对。'
 ```
+
+提交真实任务会消耗模型额度。单次执行用 `-p`，追加问题用 `-c`，指定会话用 `--resume ID`。默认的 Magpie 模型仅在显式选择 Magpie 后生效。
 
 ## 在副本中修复代码
 
