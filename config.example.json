@@ -1,0 +1,10 @@
+{
+  "provider": "magpie",
+  "model": "workbuddy/deepseek-v4.1-flash",
+  "memory": "edit",
+  "stream": true,
+  "max_turns": 32,
+  "timeout_s": 120,
+  "retries": 2,
+  "price": {"input": -1, "cached": -1, "output": -1}
+}
