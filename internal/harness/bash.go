@@ -88,6 +88,8 @@ func (a Agent) bash(ctx context.Context, call Function) (string, error) {
 		"--unshare-all", "--new-session", "--die-with-parent", "--cap-drop", "ALL",
 		"--ro-bind", "/usr", "/usr", "--ro-bind", "/bin", "/bin",
 		"--ro-bind", "/lib", "/lib", "--ro-bind-try", "/lib64", "/lib64",
+		// Debian and Ubuntu route /usr/bin/awk through this single link.
+		"--ro-bind-try", "/etc/alternatives/awk", "/etc/alternatives/awk",
 		"--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
 		"--bind", filepath.Join(a.Dir, "work"), "/work",
 		"--ro-bind", outputs, "/outputs", bind, a.transcript(), "/transcript.json",

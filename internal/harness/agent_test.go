@@ -209,6 +209,7 @@ func TestBashBoundaries(t *testing.T) {
 		want    string
 	}{
 		{`test -z "$OPENAI_API_KEY" && test ! -w /transcript.json && test ! -e /home && pwd`, 5, "exit=0\n/work"},
+		{`test ! -e /etc/passwd && awk 'BEGIN { print 42 }'`, 5, "exit=0\n42"},
 		{`printf '%010000d' 0`, 5, "[输出已截断]"},
 		{"echo err >&2; exit 7", 5, "exit=7\nerr"},
 		{"true", 61, "工具参数错误"},

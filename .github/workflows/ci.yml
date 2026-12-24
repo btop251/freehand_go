@@ -37,8 +37,19 @@ jobs:
             sudo apt-get install -y --no-install-recommends bubblewrap
           fi
           bwrap --version
-      - name: Run tests and static checks
-        run: make fmt-check vet test
+      - name: Check formatting and vet
+        run: make fmt-check vet
+      - name: Run offline tests
+        shell: bash
+        run: |
+          make test 2>&1 | tee "$RUNNER_TEMP/test.log"
+      - name: Annotate failed test names
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/test.log" ]]; then
+            sed -nE 's/^--- FAIL: (Test[[:alnum:]_]+) .*/::error title=Test failed::\1/p' "$RUNNER_TEMP/test.log"
+          fi
       - name: Check for data races
         if: matrix.go == 'stable'
         run: make race
